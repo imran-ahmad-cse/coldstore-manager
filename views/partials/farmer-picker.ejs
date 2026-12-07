@@ -1,0 +1,10 @@
+<%# Type-ahead farmer selector. locals: farmerSel {id,label}, required(optional) %>
+<div class="col-12 farmer-picker" data-picker>
+  <label class="form-label fw-semibold" for="farmerSearch"><%= t('f.farmer') %> <span class="text-danger">*</span></label>
+  <input type="hidden" name="farmer" value="<%= farmerSel ? farmerSel.id : (values.farmer || '') %>" data-picker-id>
+  <div class="position-relative">
+    <input type="search" class="form-control form-control-lg <%= errors.farmer ? 'is-invalid' : '' %>" id="farmerSearch" autocomplete="off" placeholder="<%= t('common.type_to_search') %>" value="<%= farmerSel ? farmerSel.label : '' %>" data-picker-input>
+    <div class="list-group picker-results shadow" data-picker-results hidden></div>
+  </div>
+  <% if (errors.farmer) { %><div class="invalid-feedback d-block"><%= errors.farmer %></div><% } %>
+</div>

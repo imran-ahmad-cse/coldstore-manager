@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<% const card = (icon, label, value, tone, sub) => `<div class="col-6 col-md-4 col-xl-3"><div class="stat-card tone-${tone}"><div class="stat-icon"><i class="bi bi-${icon}"></i></div><div class="stat-body"><div class="stat-label">${esc(label)}</div><div class="stat-value">${value}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ''}</div></div></div>`; %>
+<div class="page-head">
+  <h1><%= t('nav.dashboard') %></h1>
+  <form method="get" class="d-flex gap-2 align-items-center"><label class="text-muted small d-none d-sm-block" for="dseason"><%= t('f.season') %></label>
+    <select id="dseason" name="season" class="form-select" data-autosubmit><% seasons.forEach((s) => { %><option value="<%= s._id %>" <%= season && String(season._id) === String(s._id) ? 'selected' : '' %>><%= s.name %></option><% }); %></select></form>
+</div>
+<% if (!season) { %><div class="alert alert-info"><%= t('dash.no_season') %> <% if (can('seasons.manage')) { %><a href="/seasons/new"><%= t('seasons.new') %></a><% } %></div><% } %>
+<div class="quick-actions mb-3">
+  <% if (can('farmers.write')) { %><a class="btn btn-primary tap" href="/farmers/new"><i class="bi bi-person-plus me-1"></i><%= t('qa.farmer') %></a><% } %>
+  <% if (can('arrivals.write')) { %><a class="btn btn-primary tap" href="/arrivals/new"><i class="bi bi-truck me-1"></i><%= t('qa.arrival') %></a><% } %>
+  <% if (can('deposits.write')) { %><a class="btn btn-primary tap" href="/deposits/new"><i class="bi bi-box-arrow-in-down me-1"></i><%= t('qa.deposit') %></a><% } %>
+  <% if (can('withdrawals.write')) { %><a class="btn btn-primary tap" href="/withdrawals/new"><i class="bi bi-box-arrow-up me-1"></i><%= t('qa.withdraw') %></a><% } %>
+  <% if (can('payments.write')) { %><a class="btn btn-success tap" href="/payments/new"><i class="bi bi-cash-coin me-1"></i><%= t('qa.collect') %></a><% } %>
+  <% if (can('reports.read')) { %><a class="btn btn-outline-primary tap" href="/reports"><i class="bi bi-bar-chart-line me-1"></i><%= t('qa.reports') %></a><% } %>
+</div>
+<div class="row g-3 mb-3">
+  <%- card('people', t('dash.farmers_total'), int(stats.farmersTotal), 'navy') %>
+  <%- card('person-check', t('dash.farmers_active'), int(stats.farmersActive), 'navy') %>
+  <%- card('box-arrow-in-down', t('dash.deposited'), int(stats.deposited), 'green') %>
+  <%- card('box-arrow-up', t('dash.withdrawn'), int(stats.withdrawn), 'orange') %>
+  <%- card('boxes', t('dash.available'), int(stats.available), 'green', t('dash.available_hint')) %>
+  <%- card('building', t('dash.capacity'), int(stats.capacity), 'navy') %>
+  <%- card('box-seam', t('dash.remaining'), int(stats.remaining), stats.remaining < 0 ? 'red' : 'navy') %>
+  <%- card('exclamation-circle', t('dash.outstanding'), rupee(stats.outstanding), 'red') %>
+  <%- card('cash-stack', t('dash.collected'), rupee(stats.collected), 'green') %>
+  <%- card('truck', t('dash.today_arrivals'), int(stats.todayArrivals.bags) + ' ' + t('f.bags'), 'navy', stats.todayArrivals.n + ' ' + t('common.entries')) %>
+  <%- card('box-arrow-up', t('dash.today_withdrawals'), int(stats.todayWithdrawals.bags) + ' ' + t('f.bags'), 'orange', stats.todayWithdrawals.n + ' ' + t('common.entries')) %>
+  <%- card('wallet2', t('dash.today_collections'), rupee(stats.todayPayments.amt), 'green', stats.todayPayments.n + ' ' + t('common.entries')) %>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-lg-6"><div class="card shadow-sm h-100"><div class="card-body"><h2 class="h6"><%= t('dash.chart_flow') %></h2><div class="chart-box"><canvas data-chart="flow"></canvas></div></div></div></div>
+  <div class="col-12 col-lg-6"><div class="card shadow-sm h-100"><div class="card-body"><h2 class="h6"><%= t('dash.chart_money') %></h2><div class="chart-box"><canvas data-chart="money"></canvas></div></div></div></div>
+  <div class="col-12 col-lg-6"><div class="card shadow-sm h-100"><div class="card-body"><h2 class="h6"><%= t('dash.chart_util') %></h2><div class="chart-box"><canvas data-chart="util"></canvas></div></div></div></div>
+  <div class="col-12 col-lg-6"><div class="card shadow-sm h-100"><div class="card-body"><h2 class="h6"><%= t('dash.chart_out') %></h2><div class="chart-box"><canvas data-chart="out"></canvas></div></div></div></div>
+</div>
+<script id="chart-data" type="application/json"><%- JSON.stringify(charts).replace(/</g, '\\u003c') %></script>
+<%- include('../partials/foot') %>

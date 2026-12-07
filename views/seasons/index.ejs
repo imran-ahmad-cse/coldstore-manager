@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.seasons') %></h1><% if (can('seasons.manage')) { %><a class="btn btn-primary tap" href="/seasons/new"><i class="bi bi-plus-lg me-1"></i><%= t('seasons.new') %></a><% } %></div>
+<div class="row g-3">
+<% seasons.forEach((s) => { %><div class="col-12 col-md-6 col-xl-4"><div class="card shadow-sm h-100"><div class="card-body">
+  <div class="d-flex justify-content-between"><h2 class="h5"><a href="/seasons/<%= s._id %>"><%= s.name %></a></h2><span class="badge text-bg-<%= s.status === 'active' ? 'success' : s.status === 'closed' ? 'secondary' : 'warning' %> align-self-start"><%= t('st.' + s.status) %></span></div>
+  <p class="text-muted small mb-2"><%= fmtDate(s.startDate) %> &rarr; <%= fmtDate(s.endDate) %></p>
+  <ul class="list-unstyled small mb-3"><li><%= t('chg.storage') %>: <strong><%= rupee(s.rates.storagePerBag) %></strong> / <%= t('f.bags') %></li><li><%= t('chg.handling') %>: <strong><%= rupee(s.rates.handlingPerBag) %></strong></li><li><%= t('chg.loading') %>: <strong><%= rupee(s.rates.loadingPerBag) %></strong></li>
+    <% s.extraCharges.forEach((x) => { %><li><%= x.name %>: <strong><%= rupee(x.perBag) %></strong> <small class="text-muted"><%= x.type === 'fixed' ? t('seasons.fixed') : t('seasons.per_bag') %><%= x.auto === false ? ' · ' + t('seasons.optional') : '' %></small></li><% }); %></ul>
+  <% if (can('seasons.manage')) { %><div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary btn-sm tap-sm" href="/seasons/<%= s._id %>/edit"><%= t('common.edit') %></a>
+    <% if (s.status !== 'active' && s.status !== 'closed') { %><form method="post" action="/seasons/<%= s._id %>/status/active"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-success btn-sm tap-sm"><%= t('seasons.activate') %></button></form><% } %>
+    <% if (s.status === 'closed') { %><form method="post" action="/seasons/<%= s._id %>/status/active"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-outline-success btn-sm tap-sm"><%= t('seasons.reopen') %></button></form><% } %>
+    <% if (s.status === 'active') { %><form method="post" action="/seasons/<%= s._id %>/status/closed"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-outline-danger btn-sm tap-sm" data-confirm="<%= t('seasons.close_confirm') %>"><%= t('seasons.close') %></button></form><% } %></div><% } %>
+</div></div></div><% }); if (!seasons.length) { %><div class="col-12"><div class="alert alert-info"><%= t('common.no_results') %></div></div><% } %>
+</div>
+<%- include('../partials/foot') %>

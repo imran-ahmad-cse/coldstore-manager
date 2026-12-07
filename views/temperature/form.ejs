@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/temperature"><%= t('common.cancel') %></a></div>
+<form method="post" action="/temperature/new" data-once novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card shadow-sm"><div class="card-body"><div class="row g-3">
+  <%- field({ name: 'chamber', label: 'f.chamber', type: 'select', options: chambers.map((c) => ({ value: c._id, label: c.name })), required: true }) %>
+  <%- field({ name: 'temperature', label: 'temp.value', type: 'number', step: '0.1', required: true, attrs: { inputmode: 'decimal' } }) %>
+  <%- field({ name: 'recordedAt', label: 'temp.at', type: 'datetime-local', required: true }) %>
+  <%- field({ name: 'notes', label: 'f.notes', type: 'textarea' }) %>
+</div><button class="btn btn-success btn-lg tap mt-4"><%= t('common.save') %></button></div></div></form>
+<%- include('../partials/foot') %>

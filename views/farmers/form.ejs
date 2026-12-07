@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="<%= farmer ? '/farmers/' + farmer._id : '/farmers' %>"><%= t('common.cancel') %></a></div>
+<% if (duplicate && duplicate.length) { %><div class="alert alert-warning"><strong><%= t('farmers.dup_title') %></strong><ul class="mb-2"><% duplicate.forEach((d) => { %><li><a href="/farmers/<%= d._id %>" target="_blank"><%= d.name %></a> (<%= d.farmerId %>) &middot; <%= d.fatherName %> &middot; <%= d.village %> &middot; <%= d.mobile %></li><% }); %></ul>
+  <div class="form-check"><input class="form-check-input" type="checkbox" name="force" value="1" id="force" form="farmerForm"><label class="form-check-label" for="force"><%= t('farmers.dup_force') %></label></div></div><% } %>
+<form id="farmerForm" method="post" enctype="multipart/form-data" action="<%= farmer ? '/farmers/' + farmer._id + '/edit' : '/farmers/new' %>?_csrf=<%= csrfToken %>" data-once data-stepper novalidate>
+  <div class="card shadow-sm"><div class="card-body">
+    <div class="stepper-nav d-md-none" data-stepper-nav></div>
+    <section class="form-step" data-step-title="<%= t('farmers.step_basic') %>"><h2 class="h6 d-none d-md-block text-muted"><%= t('farmers.step_basic') %></h2><div class="row g-3">
+      <%- field({ name: 'name', label: 'f.name', required: true, attrs: { autocomplete: 'name' } }) %>
+      <%- field({ name: 'fatherName', label: 'f.father' }) %>
+      <%- field({ name: 'mobile', label: 'f.mobile', type: 'tel', required: true }) %>
+      <%- field({ name: 'altMobile', label: 'f.alt_mobile', type: 'tel' }) %>
+    </div></section>
+    <section class="form-step" data-step-title="<%= t('farmers.step_address') %>"><hr class="d-none d-md-block"><h2 class="h6 d-none d-md-block text-muted"><%= t('farmers.step_address') %></h2><div class="row g-3">
+      <%- field({ name: 'village', label: 'f.village', required: true, attrs: { list: 'villageList', autocomplete: 'off' } }) %>
+      <datalist id="villageList"><% villages.forEach((v) => { %><option value="<%= v %>"><% }); %></datalist>
+      <%- field({ name: 'postOffice', label: 'f.post_office' }) %>
+      <%- field({ name: 'tehsil', label: 'f.tehsil' }) %>
+      <%- field({ name: 'district', label: 'f.district' }) %>
+      <%- field({ name: 'address', label: 'f.address', type: 'textarea', col: 'col-12' }) %>
+    </div></section>
+    <section class="form-step" data-step-title="<%= t('farmers.step_more') %>"><hr class="d-none d-md-block"><h2 class="h6 d-none d-md-block text-muted"><%= t('farmers.step_more') %></h2><div class="row g-3">
+      <div class="col-12"><label class="form-label fw-semibold" for="photo"><%= t('f.photo') %></label>
+        <% if (farmer && farmer.photo) { %><div class="mb-2"><img src="<%= farmer.photo %>" class="rounded border" style="max-height:90px" alt=""></div><% } %>
+        <input class="form-control form-control-lg" type="file" id="photo" name="photo" accept="image/*" capture="environment" data-compress><div class="form-text"><%= t('f.photo_help') %></div></div>
+      <%- field({ name: 'notes', label: 'f.notes', type: 'textarea', col: 'col-12' }) %>
+    </div></section>
+    <div class="d-flex gap-2 mt-4 step-actions"><button type="button" class="btn btn-outline-secondary btn-lg tap d-md-none" data-step-prev hidden><%= t('common.back') %></button>
+      <button type="button" class="btn btn-primary btn-lg tap d-md-none ms-auto" data-step-next><%= t('common.next') %></button>
+      <button type="submit" class="btn btn-success btn-lg tap ms-auto" data-step-submit><i class="bi bi-check2-circle me-1"></i><%= t('common.save') %></button></div>
+  </div></div>
+</form>
+<%- include('../partials/foot') %>

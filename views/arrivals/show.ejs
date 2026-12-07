@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= arrival.receiptNo %> <span class="badge text-bg-<%= arrival.status === 'deposited' ? 'success' : arrival.status === 'void' ? 'secondary' : 'warning' %> fs-6"><%= t('st.' + arrival.status) %></span></h1><a class="btn btn-outline-secondary tap" href="/arrivals"><%= t('common.back') %></a></div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <%- include('../partials/doc-buttons', { type: 'arrival', id: arrival._id }) %>
+  <% if (can('deposits.write') && arrival.status !== 'void' && arrival.depositedBags < arrival.bags) { %><a class="btn btn-primary tap" href="/deposits/new?arrival=<%= arrival._id %>"><i class="bi bi-box-arrow-in-down me-1"></i><%= t('arrivals.deposit_now') %></a><% } %>
+  <% if (can('arrivals.write') && arrival.status !== 'void') { %><a class="btn btn-outline-secondary tap" href="/arrivals/<%= arrival._id %>/edit"><i class="bi bi-pencil me-1"></i><%= t('common.edit') %></a><% } %></div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0 kv">
+  <dt class="col-5 col-md-3"><%= t('f.farmer') %></dt><dd class="col-7 col-md-9"><a href="/farmers/<%= arrival.farmer._id %>"><%= arrival.farmer.name %></a> (<%= arrival.farmer.farmerId %>) &middot; <%= arrival.farmer.village %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.season') %></dt><dd class="col-7 col-md-9"><%= arrival.season.name %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.date') %></dt><dd class="col-7 col-md-9"><%= fmtDateTime(arrival.arrivedAt) %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.vehicle') %></dt><dd class="col-7 col-md-9"><%= arrival.vehicleNo %> <%= arrival.driverName ? '- ' + arrival.driverName : '' %> <%= arrival.driverMobile || '' %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.variety') %></dt><dd class="col-7 col-md-9"><%= arrival.variety || '-' %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.bags') %></dt><dd class="col-7 col-md-9"><strong><%= arrival.bags %></strong> (<%= t('arrivals.deposited_so_far') %>: <%= arrival.depositedBags %>)</dd>
+  <dt class="col-5 col-md-3"><%= t('f.gross') %> / <%= t('f.tare') %> / <%= t('f.net') %></dt><dd class="col-7 col-md-9"><%= arrival.grossWeight %> / <%= arrival.tareWeight %> / <strong><%= arrival.netWeight %></strong> kg</dd>
+  <dt class="col-5 col-md-3"><%= t('f.operator') %></dt><dd class="col-7 col-md-9"><%= arrival.operatorName %></dd>
+  <% if (arrival.notes) { %><dt class="col-5 col-md-3"><%= t('f.notes') %></dt><dd class="col-7 col-md-9"><%= arrival.notes %></dd><% } %></dl></div></div>
+<% if (deposits.length) { %><h2 class="h6"><%= t('nav.deposits') %></h2><div class="card shadow-sm mb-3"><table class="table table-cards mb-0"><tbody><% deposits.forEach((d) => { %><tr><td data-label="<%= t('doc.no') %>"><a href="/deposits/<%= d._id %>"><%= d.receiptNo %></a></td><td data-label="<%= t('f.stack') %>"><%= d.chamber.name %> / <%= d.stack.name %></td><td data-label="<%= t('f.bags') %>"><%= d.bags %></td><td data-label="<%= t('f.status') %>"><%= t('st.' + d.status) %></td></tr><% }); %></tbody></table></div><% } %>
+<% if (history.length) { %><h2 class="h6"><%= t('audit.history') %></h2><div class="card shadow-sm"><ul class="list-group list-group-flush small"><% history.forEach((h) => { %><li class="list-group-item"><strong><%= h.action %></strong> &middot; <%= h.userName %> &middot; <%= fmtDateTime(h.at) %><% if (h.before && h.after) { const ch = Object.keys(h.after).filter((k) => !['updatedAt', '__v'].includes(k) && JSON.stringify(h.after[k]) !== JSON.stringify(h.before[k])); %><br><% ch.forEach((k) => { %><span class="badge text-bg-light border"><%= k %>: <%= String(h.before[k]).slice(0, 30) %> &rarr; <%= String(h.after[k]).slice(0, 30) %></span> <% }); } %></li><% }); %></ul></div><% } %>
+<%- include('../partials/foot') %>

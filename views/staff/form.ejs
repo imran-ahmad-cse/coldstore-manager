@@ -1,0 +1,14 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/staff"><%= t('common.cancel') %></a></div>
+<form method="post" action="<%= target ? '/staff/' + target._id : '/staff/new' %>" data-once novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="card shadow-sm mb-3"><div class="card-body"><div class="row g-3">
+  <%- field({ name: 'name', label: 'f.name', required: true }) %>
+  <% if (!target) { %><%- field({ name: 'username', label: 'auth.username', required: true, attrs: { autocapitalize: 'none' }, help: 'staff.username_help' }) %><% } else { %><div class="col-12 col-md-6"><label class="form-label fw-semibold"><%= t('auth.username') %></label><div class="form-control form-control-lg bg-light"><%= target.username %></div></div><% } %>
+  <%- field({ name: 'mobile', label: 'f.mobile', type: 'tel' }) %>
+  <%- field({ name: 'role', label: 'staff.role', type: 'select', options: roleOpts, required: true, attrs: { 'data-role-select': '1' } }) %>
+  <% if (!target) { %><%- field({ name: 'password', label: 'auth.initial_password', type: 'password', required: true, help: 'staff.initial_help', attrs: { autocomplete: 'new-password' } }) %><% } %>
+</div></div></div>
+<% if (target) { %><div class="card shadow-sm mb-3"><div class="card-body"><h2 class="h6"><%= t('staff.permissions') %></h2><p class="small text-muted"><%= t('staff.permissions_help') %></p>
+<div class="row g-3"><% Object.entries(permGroups).forEach(([g, perms]) => { %><div class="col-12 col-md-6 col-xl-4"><div class="fw-semibold text-capitalize mb-1"><%= g %></div><% perms.forEach((p) => { %><div class="form-check"><input class="form-check-input" type="checkbox" name="perms" value="<%= p %>" id="p_<%= p %>" <%= eff.has(p) ? 'checked' : '' %> <%= target.role === 'owner' ? 'disabled' : '' %>><label class="form-check-label small" for="p_<%= p %>"><%= t('perm.' + p) %></label></div><% }); %></div><% }); %></div></div></div><% } %>
+<button class="btn btn-success btn-lg tap"><i class="bi bi-check2-circle me-1"></i><%= t('common.save') %></button></form>
+<%- include('../partials/foot') %>

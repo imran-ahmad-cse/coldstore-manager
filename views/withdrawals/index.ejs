@@ -1,0 +1,10 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.withdrawals') %></h1><% if (can('withdrawals.write')) { %><a class="btn btn-primary tap" href="/withdrawals/new"><i class="bi bi-plus-lg me-1"></i><%= t('withdrawals.new') %></a><% } %></div>
+<%- include('../partials/filter-bar', { useSeason: true, dates: true, statuses: ['active', 'void'] }) %>
+<div class="alert alert-light border py-2"><strong><%= int(totals.bags) %></strong> <%= t('f.bags') %> (<%= t('st.active') %>)</div>
+<div class="card shadow-sm"><table class="table table-cards align-middle mb-0"><thead><tr><th><%= t('doc.no') %></th><th><%= t('f.date') %></th><th><%= t('f.farmer') %></th><th><%= t('f.receiver') %></th><th class="text-end"><%= t('f.bags') %></th><th><%= t('f.status') %></th></tr></thead><tbody>
+<% page.items.forEach((w) => { %><tr><td data-label="<%= t('doc.no') %>"><a href="/withdrawals/<%= w._id %>"><%= w.receiptNo %></a></td><td data-label="<%= t('f.date') %>"><%= fmtDateTime(w.withdrawnAt) %></td><td data-label="<%= t('f.farmer') %>"><a href="/farmers/<%= w.farmer._id %>"><%= w.farmer.name %></a></td><td data-label="<%= t('f.receiver') %>"><%= w.receiverName %></td><td data-label="<%= t('f.bags') %>" class="text-end"><%= w.bags %></td>
+<td data-label="<%= t('f.status') %>"><span class="badge text-bg-<%= w.status === 'void' ? 'secondary' : 'success' %>"><%= t('st.' + w.status) %></span> <% if (w.gateVerified) { %><span class="badge text-bg-info"><%= t('withdrawals.released') %></span><% } %> <% if (w.dueOverride && w.dueOverride.applied) { %><span class="badge text-bg-warning"><%= t('withdrawals.override') %></span><% } %></td></tr>
+<% }); if (!page.items.length) { %><tr class="empty"><td colspan="6" class="text-center text-muted py-4"><%= t('common.no_results') %></td></tr><% } %></tbody></table></div>
+<%- include('../partials/pagination') %>
+<%- include('../partials/foot') %>

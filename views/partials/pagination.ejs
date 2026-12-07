@@ -1,0 +1,10 @@
+<% if (page.pages > 1) { %>
+<nav class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Pagination">
+  <small class="text-muted"><%= page.total %> <%= t('common.records') %> &middot; <%= page.page %>/<%= page.pages %></small>
+  <ul class="pagination mb-0">
+    <li class="page-item <%= page.page <= 1 ? 'disabled' : '' %>"><a class="page-link tap-sm" href="<%= pageUrl(page.page - 1) %>">&laquo;</a></li>
+    <% for (let i = Math.max(1, page.page - 2); i <= Math.min(page.pages, page.page + 2); i++) { %><li class="page-item <%= i === page.page ? 'active' : '' %>"><a class="page-link tap-sm" href="<%= pageUrl(i) %>"><%= i %></a></li><% } %>
+    <li class="page-item <%= page.page >= page.pages ? 'disabled' : '' %>"><a class="page-link tap-sm" href="<%= pageUrl(page.page + 1) %>">&raquo;</a></li>
+  </ul>
+</nav>
+<% } else if (page.total !== undefined) { %><small class="text-muted d-block mt-2"><%= page.total %> <%= t('common.records') %></small><% } %>

@@ -1,0 +1,5 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/stock?tab=stack"><%= t('common.back') %></a></div>
+<div class="card shadow-sm"><table class="table table-cards mb-0"><thead><tr><th><%= t('f.farmer') %></th><th><%= t('f.season') %></th><th class="text-end"><%= t('f.bags') %></th></tr></thead><tbody>
+<% rows.forEach((r) => { %><tr><td data-label="<%= t('f.farmer') %>"><a href="/farmers/<%= r.farmer._id %>"><%= r.farmer.name %></a></td><td data-label="<%= t('f.season') %>"><%= r.season ? r.season.name : '' %></td><td data-label="<%= t('f.bags') %>" class="text-end fw-semibold"><%= int(r.bags) %></td></tr><% }); if (!rows.length) { %><tr class="empty"><td colspan="3" class="text-center text-muted py-3"><%= t('common.no_results') %></td></tr><% } %></tbody></table></div>
+<%- include('../partials/foot') %>

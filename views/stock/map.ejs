@@ -1,0 +1,100 @@
+<%- include('../partials/head') %>
+<% const icons = { free: 'check2', used: 'box-seam', high: 'exclamation-triangle-fill', full: 'x-lg', blocked: 'lock-fill' }; const canManage = can('stock.manage'); %>
+<div class="page-head">
+  <h1><i class="bi bi-diagram-3 text-primary me-2"></i><%= t('map.title') %></h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <div class="btn-group" role="group" aria-label="View"><button type="button" class="btn btn-outline-primary tap active" data-view-btn="2d"><i class="bi bi-grid-3x3-gap me-1"></i>2D</button><button type="button" class="btn btn-outline-primary tap" data-view-btn="3d"><i class="bi bi-box me-1"></i>3D</button></div>
+    <a class="btn btn-outline-secondary tap" href="?tab=farmer"><i class="bi bi-people me-1"></i><%= t('stock.by_farmer') %></a>
+    <a class="btn btn-outline-secondary tap" href="/stock/movements"><i class="bi bi-arrow-left-right me-1"></i><%= t('stock.movements') %></a>
+    <% if (canManage) { %><a class="btn btn-success tap" href="/stock/chambers/new"><i class="bi bi-plus-circle me-1"></i><%= t('stock.new_chamber') %></a><% } %>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="legend">
+    <span class="legend-chip"><span class="lg state-free"><i class="bi bi-check2"></i></span><%= t('map.legend_free') %></span>
+    <span class="legend-chip"><span class="lg state-used"><i class="bi bi-box-seam"></i></span><%= t('map.legend_used') %></span>
+    <span class="legend-chip"><span class="lg state-high"><i class="bi bi-exclamation-triangle-fill"></i></span><%= t('map.legend_high') %></span>
+    <span class="legend-chip"><span class="lg state-full"><i class="bi bi-x-lg"></i></span><%= t('map.legend_full') %></span>
+    <span class="legend-chip"><span class="lg state-blocked"><i class="bi bi-lock-fill"></i></span><%= t('map.legend_blocked') %></span>
+  </div>
+  <p class="text-muted mb-3 mt-2 small"><%= t('map.hint') %></p>
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-md-5"><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="search" class="form-control" placeholder="<%= t('map.search') %>" data-map-search autocomplete="off"></div><div class="form-text" data-map-search-result></div></div>
+    <div class="col-12 col-md-7"><div class="d-flex gap-3 flex-wrap justify-content-md-end small">
+      <span><strong><%= int(fac.capacity) %></strong> <%= t('stock.capacity') %></span><span class="text-primary"><strong><%= int(fac.stored) %></strong> <%= t('stock.occupied') %></span><span class="<%= fac.remaining < 0 ? 'text-danger' : 'text-success' %>"><strong><%= int(fac.remaining) %></strong> <%= t('stock.free') %></span></div></div>
+  </div>
+  <div class="row g-3 mt-1 only-3d">
+    <div class="col-6"><label class="form-label small mb-0"><%= t('map.rotate') %></label><input type="range" class="form-range" min="-80" max="80" value="-35" data-rot-z></div>
+    <div class="col-6"><label class="form-label small mb-0"><%= t('map.tilt') %></label><input type="range" class="form-range" min="15" max="75" value="55" data-rot-x></div>
+  </div>
+</div></div>
+
+<div class="map-root" data-view="2d" data-map>
+<% chambers.forEach((c) => { const pct = c.capacityBags ? Math.min(Math.round(c.used / c.capacityBags * 100), 100) : 0; %>
+<section class="card shadow-sm chamber-card mb-3 <%= c.active ? '' : 'is-blocked' %>">
+  <div class="chamber-head">
+    <div class="min-w-0">
+      <h2 class="h5 mb-1"><%= c.name %>
+        <span class="badge text-bg-secondary"><%= c.stackCount %> <%= t('map.stacks') %></span>
+        <span class="badge text-bg-primary"><%= int(c.used) %>/<%= int(c.capacityBags) %> <%= t('f.bags') %></span>
+        <span class="badge text-bg-info"><i class="bi bi-people me-1"></i><%= c.farmerCount %> <%= t('map.farmers') %></span>
+        <% if (c.temp) { %><span class="badge text-bg-<%= c.temp.abnormal ? 'danger' : 'success' %>"><i class="bi bi-thermometer-snow me-1"></i><%= c.temp.value %>&deg;C</span><% } %>
+        <% if (!c.active) { %><span class="badge text-bg-dark"><%= t('common.inactive') %></span><% } %>
+      </h2>
+      <div class="text-muted small"><%= c.notes || '' %></div>
+    </div>
+    <% if (canManage) { %><div class="d-flex gap-2 flex-shrink-0">
+      <a class="btn btn-outline-success tap" href="/stock/chambers/<%= c._id %>/add-stacks"><i class="bi bi-grid-3x3-gap me-1"></i><span class="d-none d-sm-inline"><%= t('map.add_stacks') %></span></a>
+      <a class="btn btn-outline-primary tap" href="/stock/chambers/<%= c._id %>/edit" aria-label="<%= t('common.edit') %>"><i class="bi bi-pencil"></i></a>
+      <form method="post" action="/stock/chamber/<%= c._id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-outline-<%= c.active ? 'danger' : 'success' %> tap" data-confirm="<%= t('common.confirm') %>" aria-label="toggle"><i class="bi bi-power"></i></button></form>
+    </div><% } %>
+  </div>
+  <div class="progress chamber-progress"><div class="progress-bar <%= pct >= 95 ? 'bg-danger' : pct >= 80 ? 'bg-warning' : 'bg-success' %>" style="width:<%= pct %>%"></div></div>
+
+  <div class="chamber-body">
+    <% if (!c.rows.length) { %><div class="text-muted p-3"><%= t('stock.no_stacks') %> <% if (canManage) { %><a href="/stock/chambers/<%= c._id %>/add-stacks"><%= t('map.add_stacks') %></a><% } %></div><% } %>
+
+    <div class="view-2d">
+      <% c.rows.forEach((row) => { %>
+      <div class="map-row"><div class="row-label"><%= row.label %></div><div class="tiles">
+        <% row.stacks.forEach((s) => { const first = s.farmers[0]; %>
+        <button type="button" class="stack-tile state-<%= s.state %>" data-stack="<%= s.id %>" data-search="<%= s.farmers.map((f) => f.name + ' ' + f.code + ' ' + f.village).join(' ').toLowerCase() %>">
+          <span class="st-name"><%= s.name %></span>
+          <span class="st-icon"><i class="bi bi-<%= icons[s.state] %>"></i></span>
+          <span class="st-qty"><%= int(s.used) %>/<%= int(s.capacity) %></span>
+          <span class="st-bar"><i style="width:<%= Math.round(s.pct * 100) %>%"></i></span>
+          <span class="st-farmer"><%= first ? first.name : '' %><% if (s.farmers.length > 1) { %> +<%= s.farmers.length - 1 %><% } %></span>
+        </button>
+        <% }); %>
+      </div></div>
+      <% }); %>
+    </div>
+
+    <div class="view-3d">
+      <div class="scene"><div class="stage" style="--cols:<%= c.cols %>">
+        <% c.rows.forEach((row) => { for (let i = 0; i < c.cols; i++) { const s = row.stacks[i]; if (!s) { %><div class="cube-empty"></div><% continue; } %>
+          <div class="cube state-<%= s.state %>" role="button" tabindex="0" data-stack="<%= s.id %>" data-search="<%= s.farmers.map((f) => f.name + ' ' + f.code + ' ' + f.village).join(' ').toLowerCase() %>" style="--h:<%= 8 + Math.round(s.pct * 70) %>px" title="<%= s.name %> - <%= s.used %>/<%= s.capacity %><%= s.farmers[0] ? ' - ' + s.farmers[0].name : '' %>">
+            <span class="face top"><b><%= s.name %></b><small><%= Math.round(s.pct * 100) %>%</small></span><span class="face front"></span><span class="face right"></span>
+          </div>
+        <% } }); %>
+      </div></div>
+    </div>
+  </div>
+</section>
+<% }); if (!chambers.length) { %><div class="alert alert-info"><%= t('stock.no_chambers') %></div><% } %>
+</div>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="stackPanel" aria-labelledby="stackPanelTitle">
+  <div class="offcanvas-header"><div><h5 class="offcanvas-title mb-0" id="stackPanelTitle"></h5><div class="small text-muted" data-panel-sub></div></div><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>
+  <div class="offcanvas-body">
+    <div class="row g-2 text-center mb-3" data-panel-stats></div>
+    <div class="progress mb-3" style="height:10px"><div class="progress-bar" data-panel-bar></div></div>
+    <h6 class="text-muted text-uppercase small"><%= t('map.farmer_stock') %></h6>
+    <div class="list-group mb-3" data-panel-farmers></div>
+    <div class="d-grid gap-2" data-panel-actions></div>
+  </div>
+</div>
+<script id="map-data" type="application/json"><%- JSON.stringify({ stacks: mapData, canDeposit: can('deposits.write'), canManage: canManage, csrf: csrfToken, noMatch: t('map.no_match'), matches: t('map.matches'), empty: t('map.no_farmers'),
+  l: { capacity: t('stock.capacity'), stored: t('stock.occupied'), free: t('stock.free'), bags: t('f.bags'), deposit: t('map.deposit_here'), edit: t('map.edit_stack'), block: t('map.block'), unblock: t('map.unblock'), confirm: t('common.confirm'), chamber: t('f.chamber') } }).replace(/</g, '\\u003c') %></script>
+<%- include('../partials/foot') %>

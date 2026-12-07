@@ -1,0 +1,10 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/stock"><%= t('common.cancel') %></a></div>
+<form method="post" action="<%= chamber ? '/stock/chambers/' + chamber._id + '/edit' : '/stock/chambers/new' %>" data-once novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="card shadow-sm"><div class="card-body"><div class="row g-3">
+  <%- field({ name: 'name', label: 'stock.chamber_name', required: true }) %>
+  <%- field({ name: 'capacityBags', label: 'stock.capacity', type: 'number', step: 1, min: 1, required: true }) %>
+  <%- field({ name: 'minTemp', label: 'stock.min_temp', type: 'number', step: '0.1', help: 'stock.temp_help' }) %>
+  <%- field({ name: 'maxTemp', label: 'stock.max_temp', type: 'number', step: '0.1' }) %>
+  <%- field({ name: 'notes', label: 'f.notes', type: 'textarea', col: 'col-12' }) %>
+</div><button class="btn btn-success btn-lg tap mt-4"><%= t('common.save') %></button></div></div></form>
+<%- include('../partials/foot') %>

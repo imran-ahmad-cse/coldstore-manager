@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/payments"><%= t('common.cancel') %></a></div>
+<form method="post" action="/payments/new" data-once novalidate data-pay-form><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<%- field({ name: 'submitKey', type: 'hidden' }) %>
+<div class="card shadow-sm"><div class="card-body"><div class="row g-3">
+  <%- include('../partials/farmer-picker') %>
+  <%- field({ name: 'season', label: 'f.season', type: 'select', options: seasonOpts, required: true, attrs: { 'data-season': '1' } }) %>
+  <div class="col-12"><div class="info-panel" data-pay-info hidden></div></div>
+  <%- field({ name: 'amount', label: 'f.amount', type: 'number', step: '0.01', min: 0.01, required: true, attrs: { 'data-pay-amount': '1' } }) %>
+  <%- field({ name: 'method', label: 'f.method', type: 'select', options: methods.map((m) => ({ value: m, label: m })), required: true }) %>
+  <%- field({ name: 'reference', label: 'f.reference', help: 'payments.reference_help' }) %>
+  <%- field({ name: 'paidAt', label: 'f.paid_at', type: 'datetime-local', required: true }) %>
+  <%- field({ name: 'kind', label: 'payments.type', type: 'select', options: [{ value: 'payment', label: t('tx.payment') }, { value: 'refund', label: t('tx.refund') }] }) %>
+  <%- field({ name: 'notes', label: 'f.notes', type: 'textarea', col: 'col-12' }) %>
+</div><button class="btn btn-success btn-lg tap mt-4" type="submit"><i class="bi bi-check2-circle me-1"></i><%= t('payments.save') %></button></div></div></form>
+<%- include('../partials/foot') %>

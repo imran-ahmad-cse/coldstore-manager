@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="<%= lang %>" data-bs-theme="<%= theme %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="<%= theme === 'dark' ? '#14181d' : '#0b2a4a' %>">
+<meta name="color-scheme" content="light dark">
+<title><%= title ? title + ' | ' : '' %><%= settings.name %></title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/css/app.css" rel="stylesheet">
+</head>
+<body class="<%= locals.bare || !user ? 'bare' : '' %>">
+<% if (!locals.bare && user) {
+  const nav = [
+    { h: '/', i: 'speedometer2', k: 'nav.dashboard', p: 'dashboard.view' },
+    { g: 'nav.g_operations' },
+    { h: '/farmers', i: 'people', k: 'nav.farmers', p: 'farmers.read' },
+    { h: '/arrivals', i: 'truck', k: 'nav.arrivals', p: 'arrivals.read' },
+    { h: '/deposits', i: 'box-arrow-in-down', k: 'nav.deposits', p: 'deposits.read' },
+    { h: '/withdrawals', i: 'box-arrow-up', k: 'nav.withdrawals', p: 'withdrawals.read' },
+    { h: '/gate', i: 'signpost-split', k: 'nav.gate', p: 'gate.verify' },
+    { h: '/stock', i: 'boxes', k: 'nav.stock', p: 'stock.read' },
+    { g: 'nav.g_finance' },
+    { h: '/payments', i: 'cash-coin', k: 'nav.payments', p: 'payments.read' },
+    { h: '/accounts', i: 'journal-text', k: 'nav.accounts', p: 'accounts.read' },
+    { h: '/expenses', i: 'receipt', k: 'nav.expenses', p: 'expenses.read' },
+    { g: 'nav.g_monitor' },
+    { h: '/temperature', i: 'thermometer-snow', k: 'nav.temperature', p: 'temperature.read' },
+    { h: '/maintenance', i: 'tools', k: 'nav.maintenance', p: 'maintenance.manage' },
+    { g: 'nav.g_insights' },
+    { h: '/reports', i: 'bar-chart-line', k: 'nav.reports', p: 'reports.read' },
+    { g: 'nav.g_admin' },
+    { h: '/seasons', i: 'calendar3', k: 'nav.seasons', p: 'seasons.manage' },
+    { h: '/staff', i: 'person-badge', k: 'nav.staff', p: 'staff.manage' },
+    { h: '/audit', i: 'clock-history', k: 'nav.audit', p: 'audit.read' },
+    { h: '/settings', i: 'gear', k: 'nav.settings', p: 'settings.manage' },
+    { h: '/backup', i: 'hdd', k: 'nav.backup', p: 'backup.manage' }
+  ];
+  const isActive = (h) => (h === '/' ? currentPath === '/' : currentPath === h || currentPath.startsWith(h + '/'));
+%>
+<header class="topbar">
+  <button class="btn btn-link text-white d-lg-none p-2 tap" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="<%= t('nav.menu') %>"><i class="bi bi-list fs-2"></i></button>
+  <button class="btn btn-link text-white d-none d-lg-inline-flex p-2 tap" type="button" id="sidebarCollapse" aria-label="<%= t('nav.menu') %>"><i class="bi bi-layout-sidebar-inset fs-5"></i></button>
+  <a class="brand text-white text-decoration-none text-truncate" href="/"><i class="bi bi-snow2 me-2"></i><%= lang === 'hi' && settings.nameHi ? settings.nameHi : settings.name %></a>
+  <div class="ms-auto d-flex align-items-center gap-1">
+    <div class="btn-group btn-group-sm lang-switch" role="group" aria-label="Language">
+      <a class="btn <%= lang === 'en' ? 'btn-light' : 'btn-outline-light' %> tap-sm" href="/lang/en">EN</a>
+      <a class="btn <%= lang === 'hi' ? 'btn-light' : 'btn-outline-light' %> tap-sm" href="/lang/hi">हिं</a>
+    </div>
+    <a class="btn btn-link text-white tap p-2" href="/theme/<%= theme === 'dark' ? 'light' : 'dark' %>" title="<%= t('theme.toggle') %>" aria-label="<%= t('theme.toggle') %>"><i class="bi bi-<%= theme === 'dark' ? 'sun' : 'moon-stars' %> fs-5"></i></a>
+    <div class="dropdown">
+      <button class="btn btn-link text-white tap p-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t('nav.account') %>"><i class="bi bi-person-circle fs-4"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><h6 class="dropdown-header"><%= user.name %> &middot; <%= t('role.' + user.role) %></h6></li>
+        <li><a class="dropdown-item py-2" href="/account/password"><i class="bi bi-key me-2"></i><%= t('auth.change_password') %></a></li>
+        <li><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="dropdown-item py-2" type="submit"><i class="bi bi-box-arrow-right me-2"></i><%= t('auth.logout') %></button></form></li>
+      </ul>
+    </div>
+  </div>
+</header>
+<div class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+  <div class="offcanvas-header d-lg-none text-white"><h5 class="offcanvas-title" id="sidebarLabel"><%= t('nav.menu') %></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button></div>
+  <nav class="offcanvas-body flex-column p-2">
+    <% let pendingGroup = null; nav.forEach((n) => { if (n.g) { pendingGroup = n.g; return; } if (!can(n.p)) return; if (pendingGroup) { %><div class="nav-group"><%= t(pendingGroup) %></div><% pendingGroup = null; } %>
+      <a class="nav-link-item <%= isActive(n.h) ? 'active' : '' %>" href="<%= n.h %>"><i class="bi bi-<%= n.i %>"></i><span><%= t(n.k) %></span></a>
+    <% }); %>
+  </nav>
+</div>
+<% } %>
+<main class="app-main">
+<% if (flash) { %><div class="alert alert-<%= flash.type %> alert-dismissible fade show" role="alert"><%- esc(flash.message) %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div><% } %>

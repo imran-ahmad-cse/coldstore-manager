@@ -1,0 +1,19 @@
+<%- include('../partials/head', { bare: true }) %>
+<div class="login-wrap"><div class="card shadow login-card"><div class="card-body p-4 text-center">
+<h1 class="h5 mb-3"><%= settings.name %></h1>
+<% if (!r) { %>
+  <div class="text-danger display-4"><i class="bi bi-x-circle"></i></div><p class="fw-semibold"><%= t('verify.invalid') %></p>
+<% } else { %>
+  <div class="<%= facts && facts.status === 'void' ? 'text-warning' : 'text-success' %> display-4"><i class="bi bi-<%= facts && facts.status === 'void' ? 'exclamation-triangle' : 'patch-check-fill' %>"></i></div>
+  <p class="fw-semibold"><%= facts && facts.status === 'void' ? t('verify.void') : t('verify.valid') %></p>
+  <table class="table table-sm text-start mb-0"><tbody>
+    <tr><th><%= t('verify.type') %></th><td><%= t('doc.title.' + r.type) %></td></tr>
+    <tr><th><%= t('doc.no') %></th><td><%= r.number %></td></tr>
+    <tr><th><%= t('f.date') %></th><td><%= fmtDateTime(r.issuedAt) %></td></tr>
+    <% if (r.farmer) { %><tr><th><%= t('f.farmer') %></th><td><%= maskName(r.farmer.name) %></td></tr><% } %>
+    <% if (facts && facts.bags) { %><tr><th><%= t('f.bags') %></th><td><%= facts.bags %></td></tr><% } %>
+    <% if (facts && facts.amount) { %><tr><th><%= t('f.amount') %></th><td><%= rupee(facts.amount) %></td></tr><% } %>
+  </tbody></table>
+<% } %>
+</div></div></div>
+<%- include('../partials/foot', { bare: true }) %>

@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.gate') %></h1></div>
+<form method="get" class="card card-body shadow-sm mb-3"><div class="input-group input-group-lg"><input type="search" name="q" class="form-control" placeholder="<%= t('gate.search') %>" value="<%= query.q || '' %>" autofocus><button class="btn btn-primary"><i class="bi bi-search"></i></button></div></form>
+<div class="row g-3">
+<% rows.forEach((w) => { %><div class="col-12 col-md-6 col-xl-4"><div class="card shadow-sm h-100 border-<%= w.gateVerified ? 'success' : 'warning' %>"><div class="card-body">
+  <div class="d-flex justify-content-between"><strong><%= w.gatePassNo %></strong><span class="badge text-bg-<%= w.gateVerified ? 'success' : 'warning' %>"><%= w.gateVerified ? t('withdrawals.released') : t('gate.pending') %></span></div>
+  <div class="fs-5 fw-semibold mt-1"><%= w.farmer.name %> <small class="text-muted"><%= w.farmer.village %></small></div>
+  <div class="small text-muted"><%= fmtDateTime(w.withdrawnAt) %></div>
+  <div class="mt-2"><span class="fs-3 fw-bold"><%= w.bags %></span> <%= t('f.bags') %> &middot; <%= w.chamber.name %> / <%= w.stack.name %></div>
+  <div class="small"><%= t('f.receiver') %>: <%= w.receiverName %> &middot; <%= t('f.vehicle') %>: <%= w.vehicleNo || '-' %></div>
+  <div class="d-flex gap-2 mt-3"><a class="btn btn-outline-primary tap flex-fill" href="/withdrawals/<%= w._id %>"><%= t('common.view') %></a><a class="btn btn-outline-secondary tap" target="_blank" href="/documents/gatepass/<%= w._id %>?lang=<%= lang %>"><i class="bi bi-printer"></i></a>
+    <% if (!w.gateVerified) { %><form method="post" action="/withdrawals/<%= w._id %>/verify" class="flex-fill"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="gate"><button class="btn btn-success tap w-100"><i class="bi bi-check2-square me-1"></i><%= t('withdrawals.release') %></button></form><% } %></div>
+</div></div></div><% }); if (!rows.length) { %><div class="col-12"><div class="alert alert-info"><%= t('common.no_results') %></div></div><% } %>
+</div>
+<%- include('../partials/foot') %>

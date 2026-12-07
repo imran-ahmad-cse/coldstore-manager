@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.backup') %></h1></div>
+<div class="row g-3">
+<div class="col-12 col-lg-6"><div class="card shadow-sm h-100"><div class="card-body"><h2 class="h6"><%= t('backup.create_title') %></h2><p class="small text-muted"><%= t('backup.create_help') %></p>
+  <form method="post" action="/backup/create" data-once><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-primary btn-lg tap"><i class="bi bi-hdd me-1"></i><%= t('backup.create') %></button></form></div></div></div>
+<div class="col-12 col-lg-6"><div class="card shadow-sm border-danger h-100"><div class="card-body"><h2 class="h6 text-danger"><%= t('backup.restore_title') %></h2><p class="small"><%= t('backup.restore_warn') %></p>
+  <form method="post" enctype="multipart/form-data" action="/backup/restore?_csrf=<%= csrfToken %>" data-once data-confirm-submit="<%= t('backup.restore_confirm') %>">
+    <input class="form-control form-control-lg mb-2" type="file" name="file" accept=".gz,.json" required>
+    <input class="form-control form-control-lg mb-2" name="confirm" placeholder="<%= t('backup.type_restore') %>" autocomplete="off" required>
+    <button class="btn btn-danger btn-lg tap"><i class="bi bi-upload me-1"></i><%= t('backup.restore') %></button></form></div></div></div>
+</div>
+<h2 class="h6 mt-4"><%= t('backup.list') %></h2>
+<div class="card shadow-sm"><table class="table table-cards align-middle mb-0"><thead><tr><th><%= t('backup.file') %></th><th><%= t('f.date') %></th><th class="text-end">KB</th><th></th></tr></thead><tbody>
+<% backups.forEach((b) => { %><tr><td data-label="<%= t('backup.file') %>" class="small"><%= b.name %></td><td data-label="<%= t('f.date') %>"><%= fmtDateTime(b.at) %></td><td data-label="KB" class="text-end"><%= int(Math.round(b.size / 1024)) %></td><td class="text-end"><a class="btn btn-sm btn-outline-primary tap-sm" href="/backup/download/<%= b.name %>"><i class="bi bi-download me-1"></i><%= t('doc.download') %></a></td></tr><% }); if (!backups.length) { %><tr class="empty"><td colspan="4" class="text-center text-muted py-3"><%= t('common.no_results') %></td></tr><% } %></tbody></table></div>
+<div class="card shadow-sm mt-3"><div class="card-body small"><h2 class="h6"><%= t('backup.manual_title') %></h2><p class="mb-1"><%= t('backup.manual_help') %></p><pre class="bg-light p-2 rounded mb-1">mongodump --uri="$MONGODB_URI" --out=./mongo-backup-$(date +%F)
+mongorestore --uri="$MONGODB_URI" --drop ./mongo-backup-YYYY-MM-DD</pre><p class="mb-0"><%= t('backup.uploads_note') %></p></div></div>
+<%- include('../partials/foot') %>

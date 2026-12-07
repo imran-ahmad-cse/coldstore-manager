@@ -1,0 +1,35 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.settings') %></h1></div>
+<% if (!hindiFont) { %><div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i><%= t('settings.font_missing') %></div><% } %>
+<form method="post" enctype="multipart/form-data" action="/settings?_csrf=<%= csrfToken %>" data-once novalidate>
+<ul class="nav nav-tabs scroll-tabs mb-3"><% [['gen', 'settings.general'], ['rec', 'settings.receipts'], ['lists', 'settings.lists'], ['rules', 'settings.rules']].forEach((x, i) => { %><li class="nav-item"><button type="button" class="nav-link <%= i === 0 ? 'active' : '' %>" data-bs-toggle="tab" data-bs-target="#s-<%= x[0] %>"><%= t(x[1]) %></button></li><% }); %></ul>
+<div class="card shadow-sm"><div class="card-body tab-content">
+<div class="tab-pane fade show active" id="s-gen"><div class="row g-3">
+  <%- field({ name: 'name', label: 'settings.name', required: true }) %><%- field({ name: 'nameHi', label: 'settings.name_hi' }) %>
+  <%- field({ name: 'address', label: 'settings.address', type: 'textarea' }) %><%- field({ name: 'addressHi', label: 'settings.address_hi', type: 'textarea' }) %>
+  <%- field({ name: 'phone', label: 'settings.phone' }) %><%- field({ name: 'email', label: 'settings.email', type: 'email' }) %><%- field({ name: 'gstin', label: 'settings.gstin' }) %>
+  <%- field({ name: 'totalCapacityBags', label: 'settings.capacity', type: 'number', step: 1, min: 0, help: 'settings.capacity_help' }) %>
+  <%- field({ name: 'defaultLanguage', label: 'settings.default_lang', type: 'select', options: [{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिंदी' }] }) %>
+  <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="logo"><%= t('settings.logo') %></label><% if (current.logo) { %><div class="mb-2"><img src="<%= current.logo %>" style="max-height:60px" alt=""></div><% } %><input class="form-control form-control-lg" type="file" id="logo" name="logo" accept="image/png,image/jpeg" data-compress><div class="form-text"><%= t('settings.logo_help') %></div></div>
+</div></div>
+<div class="tab-pane fade" id="s-rec"><div class="row g-3">
+  <%- field({ name: 'receiptFormat', label: 'settings.receipt_format', type: 'select', options: [{ value: 'A5', label: 'A5 PDF' }, { value: 'thermal', label: 'Thermal 80mm' }] }) %>
+  <%- field({ name: 'receiptFooter', label: 'settings.footer' }) %>
+  <div class="col-12"><h2 class="h6 mt-2"><%= t('settings.prefixes') %></h2></div>
+  <% prefixKeys.forEach((k) => { %><%- field({ name: 'prefix_' + k, rawLabel: t('pfx.' + k), col: 'col-6 col-md-3', attrs: { maxlength: 6 } }) %><% }); %>
+</div></div>
+<div class="tab-pane fade" id="s-lists"><div class="row g-3"><div class="col-12"><div class="alert alert-info small mb-0"><%= t('settings.lists_help') %></div></div>
+  <%- field({ name: 'paymentMethods', label: 'settings.pay_methods', type: 'textarea', attrs: { rows: 5 }, col: 'col-12 col-md-4' }) %>
+  <%- field({ name: 'expenseCategories', label: 'settings.exp_categories', type: 'textarea', attrs: { rows: 5 }, col: 'col-12 col-md-4' }) %>
+  <%- field({ name: 'varieties', label: 'settings.varieties', type: 'textarea', attrs: { rows: 5 }, col: 'col-12 col-md-4' }) %>
+  <div class="col-12"><div class="small text-muted"><%= t('settings.rates_note') %> <a href="/seasons"><%= t('nav.seasons') %></a> &middot; <a href="/stock"><%= t('settings.chambers_note') %></a> &middot; <a href="/staff"><%= t('nav.staff') %></a></div></div>
+</div></div>
+<div class="tab-pane fade" id="s-rules"><div class="row g-3">
+  <%- field({ name: 'dueMode', label: 'settings.due_mode', type: 'select', options: [{ value: 'approval', label: t('settings.due_approval') }, { value: 'warn', label: t('settings.due_warn') }, { value: 'off', label: t('settings.due_off') }], help: 'settings.due_help' }) %>
+  <%- field({ name: 'dueThreshold', label: 'settings.due_threshold', type: 'number', step: '0.01', min: 0 }) %>
+  <%- field({ name: 'tempMin', label: 'settings.temp_min', type: 'number', step: '0.1', required: true }) %><%- field({ name: 'tempMax', label: 'settings.temp_max', type: 'number', step: '0.1', required: true }) %>
+  <%- field({ name: 'backupKeep', label: 'settings.backup_keep', type: 'number', step: 1, min: 1, max: 100 }) %>
+</div></div>
+</div></div>
+<button class="btn btn-success btn-lg tap mt-3"><i class="bi bi-check2-circle me-1"></i><%= t('common.save') %></button></form>
+<%- include('../partials/foot') %>

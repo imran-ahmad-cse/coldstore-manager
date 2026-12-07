@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.arrivals') %></h1><% if (can('arrivals.write')) { %><a class="btn btn-primary tap" href="/arrivals/new"><i class="bi bi-plus-lg me-1"></i><%= t('arrivals.new') %></a><% } %></div>
+<%- include('../partials/filter-bar', { useSeason: true, dates: true, statuses: ['received', 'partial', 'deposited', 'void'], searchLabel: 'arrivals.search' }) %>
+<div class="alert alert-light border py-2"><strong><%= int(totals.bags) %></strong> <%= t('f.bags') %> &middot; <strong><%= int(totals.net) %></strong> kg (<%= t('f.net') %>)</div>
+<div class="card shadow-sm"><table class="table table-cards align-middle mb-0"><thead><tr><th><%= t('doc.no') %></th><th><%= t('f.date') %></th><th><%= t('f.farmer') %></th><th><%= t('f.vehicle') %></th><th class="text-end"><%= t('f.bags') %></th><th class="text-end"><%= t('f.net') %></th><th><%= t('f.status') %></th></tr></thead><tbody>
+<% page.items.forEach((a) => { %><tr><td data-label="<%= t('doc.no') %>"><a href="/arrivals/<%= a._id %>"><%= a.receiptNo %></a></td><td data-label="<%= t('f.date') %>"><%= fmtDateTime(a.arrivedAt) %></td><td data-label="<%= t('f.farmer') %>"><a href="/farmers/<%= a.farmer._id %>"><%= a.farmer.name %></a> <small class="text-muted"><%= a.farmer.village %></small></td><td data-label="<%= t('f.vehicle') %>"><%= a.vehicleNo %></td><td data-label="<%= t('f.bags') %>" class="text-end"><%= a.bags %></td><td data-label="<%= t('f.net') %>" class="text-end"><%= a.netWeight %> kg</td><td data-label="<%= t('f.status') %>"><span class="badge text-bg-<%= a.status === 'deposited' ? 'success' : a.status === 'void' ? 'secondary' : 'warning' %>"><%= t('st.' + a.status) %></span></td></tr>
+<% }); if (!page.items.length) { %><tr class="empty"><td colspan="7" class="text-center text-muted py-4"><%= t('common.no_results') %></td></tr><% } %></tbody></table></div>
+<%- include('../partials/pagination') %>
+<%- include('../partials/foot') %>

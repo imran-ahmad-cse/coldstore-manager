@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= deposit.receiptNo %> <span class="badge text-bg-<%= deposit.status === 'void' ? 'secondary' : 'success' %> fs-6"><%= t('st.' + deposit.status) %></span></h1><a class="btn btn-outline-secondary tap" href="/deposits"><%= t('common.back') %></a></div>
+<div class="d-flex flex-wrap gap-2 mb-3"><%- include('../partials/doc-buttons', { type: 'deposit', id: deposit._id }) %></div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0 kv">
+  <dt class="col-5 col-md-3"><%= t('f.farmer') %></dt><dd class="col-7 col-md-9"><a href="/farmers/<%= deposit.farmer._id %>"><%= deposit.farmer.name %></a> (<%= deposit.farmer.farmerId %>)</dd>
+  <dt class="col-5 col-md-3"><%= t('f.season') %></dt><dd class="col-7 col-md-9"><%= deposit.season.name %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.date') %></dt><dd class="col-7 col-md-9"><%= fmtDateTime(deposit.depositedAt) %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.chamber') %> / <%= t('f.stack') %></dt><dd class="col-7 col-md-9"><%= deposit.chamber.name %> / <%= deposit.stack.name %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.bags') %></dt><dd class="col-7 col-md-9"><strong><%= deposit.bags %></strong> <%= deposit.weight ? '(' + deposit.weight + ' kg)' : '' %></dd>
+  <% if (deposit.arrival) { %><dt class="col-5 col-md-3"><%= t('f.arrival_no') %></dt><dd class="col-7 col-md-9"><a href="/arrivals/<%= deposit.arrival._id %>"><%= deposit.arrival.receiptNo %></a></dd><% } %>
+  <dt class="col-5 col-md-3"><%= t('f.operator') %></dt><dd class="col-7 col-md-9"><%= deposit.operatorName %></dd>
+  <% if (deposit.notes) { %><dt class="col-5 col-md-3"><%= t('f.notes') %></dt><dd class="col-7 col-md-9"><%= deposit.notes %></dd><% } %>
+  <% if (deposit.status === 'void') { %><dt class="col-5 col-md-3 text-danger"><%= t('common.void_reason') %></dt><dd class="col-7 col-md-9"><%= deposit.voidReason %></dd><% } %></dl></div></div>
+<% if (charges && charges.length) { %><h2 class="h6"><%= t('dep.charges_generated') %></h2><div class="card shadow-sm mb-3"><table class="table table-cards mb-0"><tbody><% charges.forEach((c) => { %><tr><td data-label="<%= t('f.details') %>"><%= c.name %> <% if (c.rate) { %><small class="text-muted">(<%= c.bags %> &times; <%= rupee(c.rate) %>)</small><% } %></td><td data-label="<%= t('f.amount') %>" class="text-end"><%= rupee(c.amount) %></td></tr><% }); %></tbody></table></div><% } %>
+<% if (deposit.status === 'active' && can('deposits.void')) { %><details class="card shadow-sm"><summary class="card-body text-danger fw-semibold"><%= t('common.void_record') %></summary><div class="card-body pt-0">
+  <form method="post" action="/deposits/<%= deposit._id %>/void" data-once novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>"><p class="small text-muted"><%= t('dep.void_note') %></p>
+  <div class="row g-2"><%- field({ name: 'reason', label: 'common.reason', required: true, col: 'col-12 col-md-8' }) %><div class="col-12 col-md-4 align-self-end"><button class="btn btn-danger btn-lg w-100 tap" data-confirm="<%= t('common.confirm') %>"><%= t('common.void_record') %></button></div></div></form></div></details><% } %>
+<%- include('../partials/foot') %>

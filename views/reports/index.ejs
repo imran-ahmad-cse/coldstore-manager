@@ -1,0 +1,8 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.reports') %></h1></div>
+<div class="row g-3">
+<% groups.forEach((g) => { const list = items.filter((i) => i.group === g); if (!list.length) return; %>
+  <div class="col-12 col-lg-6"><div class="card shadow-sm h-100"><div class="card-header bg-white fw-semibold"><%= t('rep.group_' + g) %></div><div class="list-group list-group-flush">
+    <% list.forEach((i) => { %><a class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center" href="/reports/<%= i.key %>"><span><%= t('rep.' + i.key) %></span><i class="bi bi-chevron-right text-muted"></i></a><% }); %></div></div></div>
+<% }); %></div>
+<%- include('../partials/foot') %>

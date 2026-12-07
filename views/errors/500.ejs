@@ -1,0 +1,5 @@
+<%- include('../partials/head', { bare: locals.bare }) %>
+<div class="text-center py-5"><div class="display-1 text-muted">500</div>
+<p class="lead"><%= locals.message || t('err.page_500') %></p>
+<a class="btn btn-primary btn-lg tap" href="/"><%= t('common.home') %></a></div>
+<%- include('../partials/foot', { bare: locals.bare }) %>

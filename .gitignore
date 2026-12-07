@@ -1,0 +1,9 @@
+node_modules/
+.env
+backups/*
+!backups/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+public/fonts/*.ttf
+*.log
+.DS_Store

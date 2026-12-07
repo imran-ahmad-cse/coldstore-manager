@@ -1,0 +1,14 @@
+</main>
+<% if (!locals.bare && user) {
+  const quick = [['/arrivals/new', 'truck', 'qa.arrival', 'arrivals.write'], ['/deposits/new', 'box-arrow-in-down', 'qa.deposit', 'deposits.write'], ['/withdrawals/new', 'box-arrow-up', 'qa.withdraw', 'withdrawals.write'], ['/payments/new', 'cash-coin', 'qa.pay', 'payments.write']].filter((q) => can(q[3])); %>
+<nav class="bottom-bar d-lg-none" aria-label="Quick actions">
+  <% if (can('dashboard.view')) { %><a href="/"><i class="bi bi-house-door"></i><span><%= t('nav.dashboard') %></span></a><% } %>
+  <% quick.slice(0, 4).forEach((q) => { %><a href="<%= q[0] %>"><i class="bi bi-<%= q[1] %>"></i><span><%= t(q[2]) %></span></a><% }); %>
+</nav>
+<% } %>
+<script id="i18n-data" type="application/json"><%- JSON.stringify({ loading: t('common.loading'), noResults: t('common.no_results'), available: t('wd.available'), dues: t('wd.dues_now'), approval: t('wd.approval_needed'), warn: t('wd.warn_dues'), bags: t('f.bags'), left: t('dep.arrival_left'), select: t('common.select'), type2: t('common.type_to_search'), advance: t('pay.advance'), confirmDelete: t('common.confirm'), lg: { arr: t('nav.arrivals'), wd: t('nav.withdrawals'), rev: t('dash.legend_revenue'), col: t('dash.legend_collections'), used: t('dash.legend_used'), cap: t('stock.capacity'), amt: t('f.amount'), temp: t('temp.value'), totalCharges: t('dep.preview_total'), storage: t('chg.storage'), handling: t('chg.handling'), loading: t('chg.loading') } }).replace(/</g, '\\u003c') %></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<% if (locals.charts || locals.chart) { %><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><% } %>
+<script src="/js/app.js"></script>
+</body>
+</html>

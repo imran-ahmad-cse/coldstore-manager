@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.payments') %></h1><% if (can('payments.write')) { %><a class="btn btn-success tap" href="/payments/new"><i class="bi bi-cash-coin me-1"></i><%= t('payments.new') %></a><% } %></div>
+<%- include('../partials/filter-bar', { useSeason: true, dates: true, statuses: ['active', 'void'] }) %>
+<div class="alert alert-light border py-2"><%= t('payments.net_total') %>: <strong><%= rupee(total) %></strong></div>
+<div class="card shadow-sm"><table class="table table-cards align-middle mb-0"><thead><tr><th><%= t('doc.no') %></th><th><%= t('f.date') %></th><th><%= t('f.farmer') %></th><th><%= t('f.method') %></th><th class="text-end"><%= t('f.amount') %></th><th><%= t('f.status') %></th></tr></thead><tbody>
+<% page.items.forEach((p) => { %><tr><td data-label="<%= t('doc.no') %>"><a href="/payments/<%= p._id %>"><%= p.receiptNo %></a></td><td data-label="<%= t('f.date') %>"><%= fmtDateTime(p.paidAt) %></td><td data-label="<%= t('f.farmer') %>"><a href="/farmers/<%= p.farmer._id %>"><%= p.farmer.name %></a></td><td data-label="<%= t('f.method') %>"><%= p.method %> <small class="text-muted"><%= p.reference || '' %></small></td><td data-label="<%= t('f.amount') %>" class="text-end fw-semibold <%= p.kind === 'refund' ? 'text-danger' : '' %>"><%= p.kind === 'refund' ? '-' : '' %><%= rupee(p.amount) %></td><td data-label="<%= t('f.status') %>"><span class="badge text-bg-<%= p.status === 'void' ? 'secondary' : 'success' %>"><%= t('st.' + p.status) %></span></td></tr>
+<% }); if (!page.items.length) { %><tr class="empty"><td colspan="6" class="text-center text-muted py-4"><%= t('common.no_results') %></td></tr><% } %></tbody></table></div>
+<%- include('../partials/pagination') %>
+<%- include('../partials/foot') %>

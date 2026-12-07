@@ -1,0 +1,8 @@
+<%# locals: useSeason, dates, statuses[], searchLabel %>
+<form method="get" class="filter-bar card card-body shadow-sm mb-3"><div class="row g-2 align-items-end">
+  <div class="col-12 col-md"><input type="search" name="q" class="form-control" placeholder="<%= t(locals.searchLabel || 'common.search') %>" value="<%= query.q || '' %>"></div>
+  <% if (locals.useSeason) { %><div class="col-6 col-md-2"><select name="season" class="form-select"><option value=""><%= t('f.season') %>: <%= t('common.all') %></option><% seasons.forEach((s) => { %><option value="<%= s._id %>" <%= query.season === String(s._id) ? 'selected' : '' %>><%= s.name %></option><% }); %></select></div><% } %>
+  <% if (locals.dates) { %><div class="col-6 col-md-2"><input type="date" name="from" class="form-control" value="<%= query.from || '' %>" aria-label="<%= t('f.from') %>" title="<%= t('f.from') %>"></div><div class="col-6 col-md-2"><input type="date" name="to" class="form-control" value="<%= query.to || '' %>" aria-label="<%= t('f.to') %>" title="<%= t('f.to') %>"></div><% } %>
+  <% if (locals.statuses) { %><div class="col-6 col-md-2"><select name="status" class="form-select"><option value=""><%= t('f.status') %></option><% statuses.forEach((s) => { %><option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= t('st.' + s) %></option><% }); %></select></div><% } %>
+  <div class="col-12 col-md-auto d-flex gap-2"><button class="btn btn-primary tap flex-fill" type="submit"><i class="bi bi-search me-1"></i><%= t('common.filter') %></button><a class="btn btn-outline-secondary tap" href="<%= currentPath %>"><%= t('common.reset') %></a></div>
+</div></form>

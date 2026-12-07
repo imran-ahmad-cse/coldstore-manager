@@ -1,0 +1,22 @@
+<%- include('../partials/head', { bare: true }) %>
+<div class="login-wrap">
+  <div class="card shadow login-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <div class="login-logo"><i class="bi bi-snow2"></i></div>
+        <h1 class="h4 mt-3 mb-1"><%= lang === 'hi' && settings.nameHi ? settings.nameHi : settings.name %></h1>
+        <p class="text-muted mb-0"><%= t('auth.staff_only') %></p>
+      </div>
+      <form method="post" action="/login" data-once novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="row g-3">
+          <%- field({ name: 'username', label: 'auth.username', required: true, col: 'col-12', attrs: { autocomplete: 'username', autocapitalize: 'none', autofocus: 'autofocus' } }) %>
+          <%- field({ name: 'password', label: 'auth.password', type: 'password', required: true, col: 'col-12', attrs: { autocomplete: 'current-password' } }) %>
+        </div>
+        <button class="btn btn-primary btn-lg w-100 mt-4 tap" type="submit"><%= t('auth.login') %></button>
+      </form>
+      <div class="text-center mt-3"><a href="/lang/en" class="me-3">English</a><a href="/lang/hi" class="me-3">हिंदी</a><a href="/theme/<%= theme === 'dark' ? 'light' : 'dark' %>"><i class="bi bi-<%= theme === 'dark' ? 'sun' : 'moon-stars' %>"></i> <%= t(theme === 'dark' ? 'theme.light' : 'theme.dark') %></a></div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot', { bare: true }) %>

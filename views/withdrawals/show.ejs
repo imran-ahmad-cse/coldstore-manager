@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= withdrawal.receiptNo %> <span class="badge text-bg-<%= withdrawal.status === 'void' ? 'secondary' : 'success' %> fs-6"><%= t('st.' + withdrawal.status) %></span></h1><a class="btn btn-outline-secondary tap" href="/withdrawals"><%= t('common.back') %></a></div>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <%- include('../partials/doc-buttons', { type: 'withdrawal', id: withdrawal._id }) %>
+  <div class="dropdown"><button class="btn btn-outline-primary tap dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-signpost-split me-1"></i><%= t('doc.gatepass') %></button><ul class="dropdown-menu">
+    <% [['A5', 'en', 'doc.a5_en'], ['A5', 'hi', 'doc.a5_hi'], ['thermal', 'en', 'doc.th_en'], ['thermal', 'hi', 'doc.th_hi']].forEach((o) => { %><li><a class="dropdown-item py-2" target="_blank" href="/documents/gatepass/<%= withdrawal._id %>?format=<%= o[0] %>&lang=<%= o[1] %>"><%= t(o[2]) %></a></li><% }); %></ul></div>
+  <% if (can('gate.verify') && withdrawal.status === 'active' && !withdrawal.gateVerified) { %><form method="post" action="/withdrawals/<%= withdrawal._id %>/verify"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-success tap"><i class="bi bi-check2-square me-1"></i><%= t('withdrawals.release') %></button></form><% } %></div>
+<div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0 kv">
+  <dt class="col-5 col-md-3"><%= t('f.farmer') %></dt><dd class="col-7 col-md-9"><a href="/farmers/<%= withdrawal.farmer._id %>"><%= withdrawal.farmer.name %></a> (<%= withdrawal.farmer.farmerId %>)</dd>
+  <dt class="col-5 col-md-3"><%= t('doc.gatepass_ref') %></dt><dd class="col-7 col-md-9"><%= withdrawal.gatePassNo %> <% if (withdrawal.gateVerified) { %><span class="badge text-bg-info"><%= t('withdrawals.released') %> <%= fmtDateTime(withdrawal.gateVerifiedAt) %><%= withdrawal.gateVerifiedBy ? ' - ' + withdrawal.gateVerifiedBy.name : '' %></span><% } %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.season') %></dt><dd class="col-7 col-md-9"><%= withdrawal.season.name %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.date') %></dt><dd class="col-7 col-md-9"><%= fmtDateTime(withdrawal.withdrawnAt) %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.chamber') %> / <%= t('f.stack') %></dt><dd class="col-7 col-md-9"><%= withdrawal.chamber.name %> / <%= withdrawal.stack.name %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.bags') %></dt><dd class="col-7 col-md-9"><strong><%= withdrawal.bags %></strong> <%= withdrawal.weight ? '(~' + withdrawal.weight + ' kg)' : '' %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.receiver') %></dt><dd class="col-7 col-md-9"><%= withdrawal.receiverName %> <%= withdrawal.receiverMobile || '' %></dd>
+  <dt class="col-5 col-md-3"><%= t('f.vehicle') %></dt><dd class="col-7 col-md-9"><%= withdrawal.vehicleNo || '-' %></dd>
+  <dt class="col-5 col-md-3"><%= t('dash.outstanding') %></dt><dd class="col-7 col-md-9"><%= rupee(withdrawal.outstandingAtTime) %></dd>
+  <% if (withdrawal.dueOverride && withdrawal.dueOverride.applied) { %><dt class="col-5 col-md-3 text-warning"><%= t('withdrawals.override') %></dt><dd class="col-7 col-md-9"><%= withdrawal.dueOverride.reason %> (<%= withdrawal.dueOverride.by ? withdrawal.dueOverride.by.name : '' %>)</dd><% } %>
+  <dt class="col-5 col-md-3"><%= t('f.operator') %></dt><dd class="col-7 col-md-9"><%= withdrawal.operatorName %></dd>
+  <% if (withdrawal.notes) { %><dt class="col-5 col-md-3"><%= t('f.notes') %></dt><dd class="col-7 col-md-9"><%= withdrawal.notes %></dd><% } %>
+  <% if (withdrawal.status === 'void') { %><dt class="col-5 col-md-3 text-danger"><%= t('common.void_reason') %></dt><dd class="col-7 col-md-9"><%= withdrawal.voidReason %></dd><% } %></dl></div></div>
+<% if (withdrawal.status === 'active' && !withdrawal.gateVerified && can('withdrawals.void')) { %><details class="card shadow-sm"><summary class="card-body text-danger fw-semibold"><%= t('common.void_record') %></summary><div class="card-body pt-0">
+  <form method="post" action="/withdrawals/<%= withdrawal._id %>/void" data-once novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>"><p class="small text-muted"><%= t('withdrawals.void_note') %></p>
+  <div class="row g-2"><%- field({ name: 'reason', label: 'common.reason', required: true, col: 'col-12 col-md-8' }) %><div class="col-12 col-md-4 align-self-end"><button class="btn btn-danger btn-lg w-100 tap" data-confirm="<%= t('common.confirm') %>"><%= t('common.void_record') %></button></div></div></form></div></details><% } %>
+<%- include('../partials/foot') %>

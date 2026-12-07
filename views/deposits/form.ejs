@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/deposits"><%= t('common.cancel') %></a></div>
+<form method="post" action="/deposits/new" data-once data-stepper novalidate data-position-form data-charges-form data-can-custom="<%= can('charges.custom') ? '1' : '0' %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<%- field({ name: 'submitKey', type: 'hidden' }) %>
+<div class="card shadow-sm"><div class="card-body">
+  <div class="stepper-nav d-md-none" data-stepper-nav></div>
+  <section class="form-step" data-step-title="<%= t('arrivals.step_farmer') %>"><div class="row g-3">
+    <%- include('../partials/farmer-picker') %>
+    <%- field({ name: 'season', label: 'f.season', type: 'select', options: seasonOpts, required: true, attrs: { 'data-season': '1' } }) %>
+    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="f_arrival"><%= t('f.arrival_no') %></label>
+      <select class="form-select form-select-lg" id="f_arrival" name="arrival" data-arrival-select><option value=""><%= t('dep.no_arrival') %></option>
+        <% arrivals.forEach((a) => { %><option value="<%= a._id %>" <%= String(values.arrival) === String(a._id) ? 'selected' : '' %> data-left="<%= a.bags - a.depositedBags %>" data-weight="<%= a.netWeight %>" data-bags="<%= a.bags %>"><%= a.receiptNo %> (<%= a.bags - a.depositedBags %> <%= t('f.bags') %>)</option><% }); %></select><div class="form-text" data-arrival-hint></div></div>
+  </div></section>
+  <section class="form-step" data-step-title="<%= t('dep.step_location') %>"><hr class="d-none d-md-block"><div class="row g-3" data-chamber-stack>
+    <%- field({ name: 'chamber', label: 'f.chamber', type: 'select', options: chamberOpts, required: true, attrs: { 'data-chamber-select': '1' } }) %>
+    <%- field({ name: 'stack', label: 'f.stack', type: 'select', options: stackOpts, required: true, attrs: { 'data-stack-select': '1' } }) %>
+    <%- field({ name: 'bags', label: 'f.bags', type: 'number', step: 1, min: 1, required: true, attrs: { 'data-bags': '1' } }) %>
+    <%- field({ name: 'weight', label: 'f.weight', type: 'number', step: '0.01', min: 0, help: 'dep.weight_help', attrs: { 'data-weight': '1' } }) %>
+    <%- field({ name: 'depositedAt', label: 'f.deposited_at', type: 'datetime-local', required: true }) %>
+    <%- field({ name: 'notes', label: 'f.notes', type: 'textarea', col: 'col-12' }) %>
+  </div></section>
+  <section class="form-step" data-step-title="<%= t('dep.step_charges') %>"><hr class="d-none d-md-block"><div class="row g-3">
+    <% if (can('charges.custom')) { %>
+    <%- field({ name: 'rentPerBag', label: 'dep.rent_override', type: 'number', step: '0.01', min: 0, help: 'dep.rent_help', attrs: { 'data-rent': '1' } }) %>
+    <div class="col-12" data-opt-wrap hidden><div class="fw-semibold mb-1"><%= t('dep.optional_title') %></div><div data-opt-list data-selected="<%= JSON.stringify([].concat(values.optional || [])) %>"></div></div>
+    <div class="col-12"><div class="fw-semibold mb-1"><%= t('dep.extra_title') %></div><div class="small text-muted mb-2"><%= t('dep.extra_help') %></div>
+      <div id="ccRows"><% [].concat(values.ccName || []).forEach((n, i) => { %><div class="row g-2 mb-2 cc-row"><div class="col-7"><input class="form-control form-control-lg" name="ccName" value="<%= n %>" placeholder="<%= t('dep.extra_name') %>"></div><div class="col-4"><input class="form-control form-control-lg" name="ccAmount" type="number" step="0.01" min="0" inputmode="decimal" value="<%= [].concat(values.ccAmount || [])[i] || '' %>" placeholder="<%= t('dep.extra_amount') %>" data-cc-amount></div><div class="col-1"><button type="button" class="btn btn-outline-danger tap w-100" data-remove-cc>&times;</button></div></div><% }); %></div>
+      <button type="button" class="btn btn-outline-primary tap" id="addCc"><i class="bi bi-plus-lg me-1"></i><%= t('dep.add_charge') %></button>
+      <template id="ccTpl"><div class="row g-2 mb-2 cc-row"><div class="col-7"><input class="form-control form-control-lg" name="ccName" placeholder="<%= t('dep.extra_name') %>"></div><div class="col-4"><input class="form-control form-control-lg" name="ccAmount" type="number" step="0.01" min="0" inputmode="decimal" placeholder="<%= t('dep.extra_amount') %>" data-cc-amount></div><div class="col-1"><button type="button" class="btn btn-outline-danger tap w-100" data-remove-cc>&times;</button></div></div></template>
+    </div>
+    <% } %>
+    <div class="col-12"><div class="info-panel" data-charge-preview><div class="fw-semibold"><%= t('dep.preview') %></div><div data-preview-lines class="small"></div><div class="fs-5 fw-bold mt-1" data-preview-total></div><div class="small text-muted mt-1"><%= t('dep.charges_note') %></div></div></div>
+  </div></section>
+  <div class="d-flex gap-2 mt-4 step-actions"><button type="button" class="btn btn-outline-secondary btn-lg tap d-md-none" data-step-prev hidden><%= t('common.back') %></button><button type="button" class="btn btn-primary btn-lg tap d-md-none ms-auto" data-step-next><%= t('common.next') %></button>
+    <button type="submit" class="btn btn-success btn-lg tap ms-auto" data-step-submit><i class="bi bi-check2-circle me-1"></i><%= t('common.save') %></button></div>
+</div></div></form>
+<script id="rates-data" type="application/json"><%- JSON.stringify(rates).replace(/</g, '\\u003c') %></script>
+<%- include('../partials/foot') %>

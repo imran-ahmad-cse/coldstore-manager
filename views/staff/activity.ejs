@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('staff.activity') %></h1><a class="btn btn-outline-secondary tap" href="/staff"><%= t('common.back') %></a></div>
+<form method="get" class="mb-3"><select name="user" class="form-select" style="max-width:300px" data-autosubmit><option value=""><%= t('common.all') %></option><% users.forEach((u) => { %><option value="<%= u._id %>" <%= query.user === String(u._id) ? 'selected' : '' %>><%= u.name %></option><% }); %></select></form>
+<div class="card shadow-sm"><table class="table table-cards mb-0"><thead><tr><th><%= t('f.date') %></th><th><%= t('auth.username') %></th><th><%= t('f.type') %></th><th>IP</th><th><%= t('staff.device') %></th></tr></thead><tbody>
+<% page.items.forEach((l) => { %><tr><td data-label="<%= t('f.date') %>"><%= fmtDateTime(l.at) %></td><td data-label="<%= t('auth.username') %>"><%= l.user ? l.user.name : l.username %></td><td data-label="<%= t('f.type') %>"><span class="badge text-bg-<%= l.success ? 'success' : 'danger' %>"><%= l.event %></span></td><td data-label="IP"><%= l.ip %></td><td data-label="<%= t('staff.device') %>" class="small text-muted"><%= (l.userAgent || '').slice(0, 60) %></td></tr><% }); %></tbody></table></div>
+<%- include('../partials/pagination') %>
+<%- include('../partials/foot') %>

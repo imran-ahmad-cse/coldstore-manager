@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="/withdrawals"><%= t('common.cancel') %></a></div>
+<form method="post" action="/withdrawals/new" data-once data-stepper novalidate data-withdrawal-form data-can-override="<%= can('withdrawals.override') ? '1' : '0' %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<%- field({ name: 'submitKey', type: 'hidden' }) %>
+<input type="hidden" name="chamber" value="<%= values.chamber || '' %>" data-wd-chamber><input type="hidden" name="stack" value="<%= values.stack || '' %>" data-wd-stack>
+<div class="card shadow-sm"><div class="card-body">
+  <div class="stepper-nav d-md-none" data-stepper-nav></div>
+  <section class="form-step" data-step-title="<%= t('wd.step_stock') %>"><div class="row g-3">
+    <%- include('../partials/farmer-picker') %>
+    <%- field({ name: 'season', label: 'f.season', type: 'select', options: seasonOpts, required: true, attrs: { 'data-season': '1' } }) %>
+    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="stackLine"><%= t('wd.stock_line') %> <span class="text-danger">*</span></label>
+      <select class="form-select form-select-lg" id="stackLine" data-stack-line><option value=""><%= t('common.select') %></option>
+        <% lines.forEach((l) => { const sel = String(values.stack) === String(l.stack._id) ? 'selected' : ''; %><option value="<%= l.chamber._id %>|<%= l.stack._id %>" data-bags="<%= l.bags %>" <%= sel %>><%= l.chamber.name %> / <%= l.stack.name %> - <%= l.bags %> <%= t('f.bags') %></option><% }); %></select></div>
+    <div class="col-12"><div class="info-panel" data-wd-info hidden></div></div>
+  </div></section>
+  <section class="form-step" data-step-title="<%= t('wd.step_details') %>"><hr class="d-none d-md-block"><div class="row g-3">
+    <%- field({ name: 'bags', label: 'wd.bags_requested', type: 'number', step: 1, min: 1, required: true, attrs: { 'data-wd-bags': '1' }, help: 'wd.bags_help' }) %>
+    <%- field({ name: 'withdrawnAt', label: 'f.withdrawn_at', type: 'datetime-local', required: true }) %>
+    <%- field({ name: 'receiverName', label: 'f.receiver', required: true }) %>
+    <%- field({ name: 'receiverMobile', label: 'f.receiver_mobile', type: 'tel' }) %>
+    <%- field({ name: 'vehicleNo', label: 'f.vehicle', attrs: { autocapitalize: 'characters' } }) %>
+    <%- field({ name: 'notes', label: 'f.notes', type: 'textarea', col: 'col-12' }) %>
+    <div class="col-12" data-due-panel hidden><div class="alert alert-warning mb-0">
+      <div class="fw-semibold mb-2" data-due-text></div>
+      <div data-due-override hidden><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="override" name="override" value="1" <%= values.override ? 'checked' : '' %>><label class="form-check-label" for="override"><%= t('wd.override') %></label></div>
+        <input class="form-control form-control-lg" name="overrideReason" placeholder="<%= t('wd.override_reason') %>" value="<%= values.overrideReason || '' %>"></div>
+      <div data-due-confirm hidden><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="confirmDue" name="confirmDue" value="1" <%= values.confirmDue ? 'checked' : '' %>><label class="form-check-label" for="confirmDue"><%= t('wd.confirm_due') %></label></div></div>
+    </div></div>
+  </div></section>
+  <div class="d-flex gap-2 mt-4 step-actions"><button type="button" class="btn btn-outline-secondary btn-lg tap d-md-none" data-step-prev hidden><%= t('common.back') %></button><button type="button" class="btn btn-primary btn-lg tap d-md-none ms-auto" data-step-next><%= t('common.next') %></button>
+    <button type="submit" class="btn btn-success btn-lg tap ms-auto" data-step-submit><i class="bi bi-check2-circle me-1"></i><%= t('wd.submit') %></button></div>
+</div></div></form>
+<%- include('../partials/foot') %>

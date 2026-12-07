@@ -1,0 +1,28 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn btn-outline-secondary tap" href="<%= arrival ? '/arrivals/' + arrival._id : '/arrivals' %>"><%= t('common.cancel') %></a></div>
+<form method="post" action="<%= arrival ? '/arrivals/' + arrival._id + '/edit' : '/arrivals/new' %>" data-once data-stepper novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<%- field({ name: 'submitKey', type: 'hidden' }) %>
+<div class="card shadow-sm"><div class="card-body">
+  <div class="stepper-nav d-md-none" data-stepper-nav></div>
+  <section class="form-step" data-step-title="<%= t('arrivals.step_farmer') %>"><div class="row g-3">
+    <%- include('../partials/farmer-picker') %>
+    <%- field({ name: 'season', label: 'f.season', type: 'select', options: seasonOpts, required: true }) %>
+    <%- field({ name: 'arrivedAt', label: 'f.arrived_at', type: 'datetime-local', required: true }) %>
+  </div></section>
+  <section class="form-step" data-step-title="<%= t('arrivals.step_vehicle') %>"><hr class="d-none d-md-block"><div class="row g-3">
+    <%- field({ name: 'vehicleNo', label: 'f.vehicle', required: true, attrs: { autocapitalize: 'characters' } }) %>
+    <%- field({ name: 'driverName', label: 'f.driver' }) %>
+    <%- field({ name: 'driverMobile', label: 'f.driver_mobile', type: 'tel' }) %>
+    <%- field({ name: 'variety', label: 'f.variety', type: 'select', options: varieties.map((v) => ({ value: v, label: v })) }) %>
+  </div></section>
+  <section class="form-step" data-step-title="<%= t('arrivals.step_weight') %>"><hr class="d-none d-md-block"><div class="row g-3" data-weights>
+    <%- field({ name: 'bags', label: 'f.bags', type: 'number', step: 1, min: 1, required: true, col: 'col-12 col-md-3' }) %>
+    <%- field({ name: 'grossWeight', label: 'f.gross', type: 'number', step: '0.01', min: 0, required: true, col: 'col-12 col-md-3', attrs: { 'data-gross': '1' } }) %>
+    <%- field({ name: 'tareWeight', label: 'f.tare', type: 'number', step: '0.01', min: 0, col: 'col-12 col-md-3', attrs: { 'data-tare': '1' } }) %>
+    <div class="col-12 col-md-3"><label class="form-label fw-semibold"><%= t('f.net') %> (kg)</label><div class="form-control form-control-lg bg-light fw-bold" data-net>0</div></div>
+    <%- field({ name: 'notes', label: 'f.notes', type: 'textarea', col: 'col-12' }) %>
+  </div></section>
+  <div class="d-flex gap-2 mt-4 step-actions"><button type="button" class="btn btn-outline-secondary btn-lg tap d-md-none" data-step-prev hidden><%= t('common.back') %></button><button type="button" class="btn btn-primary btn-lg tap d-md-none ms-auto" data-step-next><%= t('common.next') %></button>
+    <button type="submit" class="btn btn-success btn-lg tap ms-auto" data-step-submit><i class="bi bi-check2-circle me-1"></i><%= t('common.save') %></button></div>
+</div></div></form>
+<%- include('../partials/foot') %>

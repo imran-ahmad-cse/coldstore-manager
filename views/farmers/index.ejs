@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= t('nav.farmers') %></h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <% if (can('reports.read')) { %><a class="btn btn-outline-secondary tap" href="/reports/farmers?format=csv"><i class="bi bi-filetype-csv me-1"></i>CSV</a><a class="btn btn-outline-secondary tap" target="_blank" href="/reports/farmers?format=pdf"><i class="bi bi-filetype-pdf me-1"></i>PDF</a><% } %>
+    <% if (can('farmers.write')) { %><a class="btn btn-primary tap" href="/farmers/new"><i class="bi bi-person-plus me-1"></i><%= t('farmers.new') %></a><% } %></div></div>
+<form method="get" class="filter-bar card card-body shadow-sm mb-3"><div class="row g-2">
+  <div class="col-12 col-md"><input type="search" name="q" class="form-control" placeholder="<%= t('farmers.search') %>" value="<%= query.q || '' %>"></div>
+  <div class="col-6 col-md-3"><select name="village" class="form-select"><option value=""><%= t('f.village') %></option><% villages.forEach((v) => { %><option <%= query.village === v ? 'selected' : '' %>><%= v %></option><% }); %></select></div>
+  <div class="col-6 col-md-2"><select name="status" class="form-select"><option value=""><%= t('f.status') %></option><option value="active" <%= query.status === 'active' ? 'selected' : '' %>><%= t('common.active') %></option><option value="inactive" <%= query.status === 'inactive' ? 'selected' : '' %>><%= t('common.inactive') %></option></select></div>
+  <div class="col-12 col-md-auto d-flex gap-2"><button class="btn btn-primary tap flex-fill"><i class="bi bi-search me-1"></i><%= t('common.filter') %></button><a class="btn btn-outline-secondary tap" href="/farmers"><%= t('common.reset') %></a></div>
+</div></form>
+<div class="card shadow-sm"><div class="table-responsive-none">
+<table class="table table-cards align-middle mb-0"><thead><tr><th><%= t('f.farmer_id') %></th><th><%= t('f.name') %></th><th><%= t('f.father') %></th><th><%= t('f.mobile') %></th><th><%= t('f.village') %></th><th><%= t('f.status') %></th><th></th></tr></thead><tbody>
+<% page.items.forEach((f) => { %><tr>
+  <td data-label="<%= t('f.farmer_id') %>"><span class="badge text-bg-light border"><%= f.farmerId %></span></td>
+  <td data-label="<%= t('f.name') %>" class="fw-semibold"><a href="/farmers/<%= f._id %>"><%= f.name %></a></td>
+  <td data-label="<%= t('f.father') %>"><%= f.fatherName %></td>
+  <td data-label="<%= t('f.mobile') %>"><a href="tel:<%= f.mobile %>"><%= f.mobile %></a></td>
+  <td data-label="<%= t('f.village') %>"><%= f.village %></td>
+  <td data-label="<%= t('f.status') %>"><span class="badge text-bg-<%= f.active ? 'success' : 'secondary' %>"><%= f.active ? t('common.active') : t('common.inactive') %></span></td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-primary tap-sm" href="/farmers/<%= f._id %>"><%= t('common.view') %></a></td></tr>
+<% }); if (!page.items.length) { %><tr class="empty"><td colspan="7" class="text-center text-muted py-4"><%= t('common.no_results') %></td></tr><% } %>
+</tbody></table></div></div>
+<%- include('../partials/pagination') %>
+<%- include('../partials/foot') %>
