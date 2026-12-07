@@ -20,7 +20,7 @@ function requireLogin(req, res, next) {
     if (req.user.mustChangePassword && !/^\/(account\/password|logout|lang\/|theme\/)/.test(req.path)) return res.redirect('/account/password');
     return next();
   }
-  if (req.method === 'GET' && !req.xhr) req.session.returnTo = req.originalUrl;
+  if (req.method === 'GET' && !req.xhr && /text\/html/.test(req.get('accept') || '') && !/\.[a-z0-9]{2,5}$/i.test(req.path)) req.session.returnTo = req.originalUrl;
   if (req.xhr || /json/.test(req.get('accept') || '') && !/html/.test(req.get('accept') || '')) return res.status(401).json({ error: 'auth' });
   return res.redirect('/login');
 }

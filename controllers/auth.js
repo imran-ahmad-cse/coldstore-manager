@@ -24,7 +24,7 @@ exports.login = formAction({
     req.session.userId = String(user._id); req.session.lang = lang;
     user.lastLoginAt = new Date(); await user.save();
     await LoginLog.create({ ...meta, user: user._id, success: true, event: 'login' });
-    res.redirect(returnTo && /^\/[^/\\]/.test(returnTo) ? returnTo : '/');
+   res.redirect(returnTo && /^\/[^/\\]/.test(returnTo) && !/\.[a-z0-9]{2,5}(\?|$)/i.test(returnTo) ? returnTo : '/');
   }
 });
 exports.logout = asyncHandler(async (req, res) => {
